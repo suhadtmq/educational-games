@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المحقق العبقري - الأشكال الهندسية</title>
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --secondary: #fbbf24;
+            --bg-color: #f0fdf4;
+            --text-dark: #1e293b;
+            --success: #22c55e;
+            --error: #ef4444;
+            --white: #ffffff;
+            --wood: #8B4513;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            background-color: #bae6fd;
+            color: var(--text-dark);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 900px;
+            height: 95vh;
+            background-color: var(--white);
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #7dd3fc;
+        }
+
+        /* شريط العنوان */
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .btn {
+            background-color: var(--secondary);
+            color: #854d0e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s;
+            box-shadow: 0 4px 0 #d97706;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #d97706;
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 0 #2563eb;
+        }
+        .btn-primary:active { box-shadow: 0 0 0 #2563eb; }
+
+        .btn-icon {
+            padding: 10px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            width: 50px;
+            height: 50px;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        /* المشاهد */
+        .scene {
+            position: absolute;
+            top: 70px;
+            left: 0;
+            right: 0;
+            bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease;
+            z-index: 1;
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* الغرفة - البيئة الفلسطينية (مدرسة الزيتون) */
+        .room-bg {
+            background: linear-gradient(to bottom, #e0f2fe 55%, #fde047 55%);
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .palestine-sign {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 4px solid #86efac;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #166534;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* الأدلة */
+        .clue-item {
+            position: absolute;
+            font-size: 5rem;
+            cursor: pointer;
+            filter: drop-shadow(0 6px 6px rgba(0,0,0,0.2));
+            transition: transform 0.2s;
+            animation: float 3s infinite ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .clue-item:hover { transform: scale(1.15); filter: drop-shadow(0 0 15px var(--secondary)); }
+        
+        .clue-found {
+            opacity: 0.4 !important;
+            pointer-events: none !important;
+            filter: grayscale(100%) !important;
+            animation: none !important;
+        }
+
+        /* النوافذ المنبثقة (Modals) */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            width: 95%;
+            max-width: 700px;
+            max-height: 90vh;
+            border-radius: 30px;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            display: flex;
+            flex-direction: column;
+            border: 8px solid var(--secondary);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-header {
+            background: var(--secondary);
+            color: #854d0e;
+            padding: 15px 25px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .instruction-box {
+            background: #fef3c7;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #b45309;
+            border-bottom: 3px solid #fde68a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .mg-area {
+            padding: 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            position: relative;
+            background-color: #f8fafc;
+        }
+
+        .feedback-bar {
+            padding: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-height: 70px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* الأشكال الهندسية */
+        .shape {
+            display: inline-block;
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+        }
+        .shape:active { transform: scale(0.9); }
+        .shape-circle { width: 80px; height: 80px; border-radius: 50%; background-color: #ef4444; border: 4px solid #b91c1c; }
+        .shape-square { width: 80px; height: 80px; background-color: #3b82f6; border: 4px solid #1d4ed8; border-radius: 8px; }
+        .shape-triangle { 
+            width: 0; height: 0; 
+            border-left: 45px solid transparent; 
+            border-right: 45px solid transparent; 
+            border-bottom: 80px solid #22c55e;
+            background-color: transparent;
+            box-shadow: none;
+            filter: drop-shadow(0 6px 6px rgba(0,0,0,0.2));
+            position: relative;
+        }
+        /* خدعة لإضافة حد للمثلث */
+        .shape-triangle::after {
+            content: ''; position: absolute;
+            border-left: 38px solid transparent; border-right: 38px solid transparent; border-bottom: 68px solid #16a34a;
+            top: 6px; left: -38px; z-index: -1;
+        }
+
+        /* أنيميشن */
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        @keyframes celebrate { 0% { transform: scale(1); } 50% { transform: scale(1.2) rotate(10deg); } 100% { transform: scale(1) rotate(0); } }
+
+        .error-shake { animation: shake 0.4s; filter: grayscale(50%) hue-rotate(300deg); }
+        .success-pop { animation: celebrate 0.6s ease; pointer-events: none; border-color: var(--success); box-shadow: 0 0 20px var(--success); }
+
+        footer {
+            background-color: #e2e8f0; color: #475569; text-align: center; padding: 10px; font-size: 0.85rem; font-weight: bold; position: absolute; bottom: 0; width: 100%; z-index: 10;
+        }
+
+        /* أدوات شبكية للألعاب */
+        .grid-flex { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: center; width: 100%; }
+        
+        .slot {
+            width: 100px; height: 100px;
+            border: 4px dashed #cbd5e1; border-radius: 16px;
+            display: flex; justify-content: center; align-items: center;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        
+        <header>
+            <h1>🕵️‍♂️ المحقق العبقري</h1>
+            <div style="display: flex; gap: 15px;">
+                <button class="btn btn-icon" onclick="toggleAudio()" id="audioBtn" style="background: white; color: var(--primary);">🔊</button>
+                <button class="btn" onclick="showNotebook()">
+                    📓 الدفتر 
+                    <span id="clueCountUI" style="background: white; color: var(--primary); border-radius: 50%; width: 30px; height: 30px; display: inline-flex; justify-content: center; align-items: center; font-size: 1.2rem;">٠</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- المشهد الافتتاحي -->
+        <div id="introScene" class="scene" style="z-index: 20; background: linear-gradient(135deg, #c7d2fe 0%, #fbcfe8 100%);">
+            <div style="font-size: 7rem; margin-bottom: 20px; animation: float 3s infinite;">🔎</div>
+            <h2 style="font-size: 3rem; color: var(--primary); margin-bottom: 20px; text-align: center; font-weight: 900;">قضية الأشكال المفقودة</h2>
+            <div style="background: white; padding: 25px; border-radius: 20px; max-width: 85%; text-align: center; margin-bottom: 30px; font-size: 1.5rem; font-weight: bold; line-height: 1.6; border: 4px dashed #a78bfa; box-shadow: 0 10px 15px rgba(0,0,0,0.1);">
+                أهلاً بك يا محققي الصغير في <span style="color:#166534">مدرسة الزيتون</span> 🌿<br>
+                لقد اختفت بعض الأشكال الهندسية، والصندوق السري مغلق!<br>
+                ابحث في الغرفة عن <span style="color:var(--error); font-size: 2rem;">٥</span> أدلة لتجد الأشكال وتفتح الصندوق.
+            </div>
+            <button class="btn btn-primary" style="font-size: 2rem; padding: 15px 50px; border-radius: 50px;" onclick="startGame()">ابدأ التحقيق 🚀</button>
+        </div>
+
+        <!-- غرفة التحقيق (الاستكشاف) -->
+        <div id="roomScene" class="scene hidden room-bg">
+            <div class="palestine-sign">🌿 مدرسة الزيتون - روضة الأطفال</div>
+            
+            <!-- الأدلة الخمسة (موزعة بإحداثيات ثابتة لمنع التداخل) -->
+            <div class="clue-item" id="clue_0" style="top: 15%; left: 15%;" onclick="openClue(0)">🧸<br><span style="font-size: 1.2rem; background: white; padding: 2px 10px; border-radius: 10px; font-weight: bold;">صندوق اللعب</span></div>
+            <div class="clue-item" id="clue_1" style="top: 20%; right: 20%;" onclick="openClue(1)">🎨<br><span style="font-size: 1.2rem; background: white; padding: 2px 10px; border-radius: 10px; font-weight: bold;">لوحة الرسم</span></div>
+            <div class="clue-item" id="clue_2" style="bottom: 25%; left: 25%;" onclick="openClue(2)">📚<br><span style="font-size: 1.2rem; background: white; padding: 2px 10px; border-radius: 10px; font-weight: bold;">المكتبة</span></div>
+            <div class="clue-item" id="clue_3" style="top: 45%; right: 10%;" onclick="openClue(3)">🪟<br><span style="font-size: 1.2rem; background: white; padding: 2px 10px; border-radius: 10px; font-weight: bold;">النافذة</span></div>
+            <div class="clue-item" id="clue_4" style="bottom: 15%; right: 35%;" onclick="openClue(4)">🎒<br><span style="font-size: 1.2rem; background: white; padding: 2px 10px; border-radius: 10px; font-weight: bold;">الحقيبة</span></div>
+
+            <!-- الصندوق النهائي -->
+            <div id="finalChest" class="clue-item" style="bottom: 5%; left: 50%; transform: translateX(-50%); font-size: 7rem; opacity: 0.5; filter: grayscale(100%); animation: none;" onclick="checkFinalWin()">
+                🔒
+            </div>
+        </div>
+
+        <!-- نافذة التحديات المنبثقة -->
+        <div id="mgModal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span id="mgTitle">تحدي الدليل</span>
+                    <button class="btn btn-icon" style="background: white; color: var(--error); width: 45px; height: 45px;" onclick="closeModal()">✖</button>
+                </div>
+                <div class="instruction-box">
+                    <button class="btn btn-icon" style="background: var(--primary); color: white; width:50px; height:50px;" onclick="speakCurrentInstruction()">📢</button>
+                    <span id="mgInstruction">التعليمات</span>
+                </div>
+                <div id="mgContainer" class="mg-area">
+                    <!-- التحديات تحقن هنا -->
+                </div>
+                <div id="mgFeedback" class="feedback-bar"></div>
+            </div>
+        </div>
+
+        <!-- دفتر المحقق -->
+        <div id="notebookModal" class="modal-overlay hidden" style="z-index: 60;">
+            <div class="modal-content" style="background: #fffbeb; border-color: #f59e0b;">
+                <div class="modal-header" style="background: #f59e0b; color: white;">
+                    <span>📓 دفتر المحقق الصغير</span>
+                    <button class="btn btn-icon" style="background: white; color: #b45309; width: 40px; height: 40px;" onclick="closeNotebook()">✖</button>
+                </div>
+                <div class="mg-area" style="text-align: center;">
+                    <h3 style="margin-bottom: 25px; color: #b45309; font-size: 1.8rem;">الأدلة المكتشفة:</h3>
+                    <div id="notebookGrid" class="grid-flex"></div>
+                    <p id="notebookMsg" style="margin-top: 30px; font-weight: bold; font-size: 1.5rem; color: #166534;"></p>
+                    <button class="btn btn-primary" style="margin-top: 25px; font-size: 1.5rem;" onclick="closeNotebook()">أكمل البحث 🔍</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- المشهد الختامي -->
+        <div id="outroScene" class="scene hidden" style="z-index: 70; background: linear-gradient(180deg, #bbf7d0 0%, #4ade80 100%); text-align: center;">
+            <div style="font-size: 8rem; margin-bottom: 10px; animation: celebrate 1s infinite;">🏆</div>
+            <h2 style="font-size: 3.5rem; color: #14532d; margin-bottom: 15px; font-weight: 900;">أنت محقق بطل!</h2>
+            <div style="background: white; padding: 25px; border-radius: 20px; max-width: 80%; font-size: 1.6rem; font-weight: bold; color: #1e293b; border: 6px solid #facc15; box-shadow: 0 10px 20px rgba(0,0,0,0.15);">
+                لقد جمعت كل الأدلة ووجدت الأشكال الهندسية!<br>
+                الصندوق السري كان مليئاً بالكنوز.<br>
+                شكراً لمساعدتك يا عبقري 🌟
+            </div>
+            <button class="btn" style="margin-top: 35px; font-size: 1.8rem; padding: 15px 40px;" onclick="location.reload()">العب مرة أخرى 🔄</button>
+        </div>
+
+        <footer>
+            بُنيت هذه اللعبة وفق قالب تصميم الأستاذة سهاد طلال قطينة. | مرخصة CC BY-NC-SA 4.0
+        </footer>
+    </div>
+
+    <script>
+        // --- 1. النظام الصوتي المبرمج (Web Audio API) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let bgmOscillator = null;
+        let bgmGain = null;
+
+        const state = {
+            audioEnabled: true,
+            totalClues: 5,
+            cluesFound: [false, false, false, false, false],
+            currentMg: null,
+            instructionText: "",
+            tempData: {} // لتخزين بيانات المرحلة أثناء اللعب
+        };
+
+        function toggleAudio() {
+            state.audioEnabled = !state.audioEnabled;
+            document.getElementById('audioBtn').innerText = state.audioEnabled ? '🔊' : '🔇';
+            
+            if(state.audioEnabled) {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                playClick();
+                startBGM();
+            } else {
+                stopBGM();
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function playTone(freq, type, duration, vol=0.1) {
+            if (!state.audioEnabled) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // موسيقى خلفية هادئة (Ambient Pulse)
+        function startBGM() {
+            if(!state.audioEnabled || bgmOscillator) return;
+            bgmOscillator = audioCtx.createOscillator();
+            bgmGain = audioCtx.createGain();
+            bgmOscillator.type = 'sine';
+            
+            // لحن متكرر بسيط عبر التحكم بالتردد
+            const now = audioCtx.currentTime;
+            bgmOscillator.frequency.setValueAtTime(261.63, now); // C4
+            
+            // LFO effect لجعل الصوت ينبض بلطف
+            const lfo = audioCtx.createOscillator();
+            lfo.type = 'sine';
+            lfo.frequency.value = 0.5; // نبض بطيء
+            const lfoGain = audioCtx.createGain();
+            lfoGain.gain.value = 0.03;
+            lfo.connect(lfoGain);
+            lfoGain.connect(bgmGain.gain);
+            lfo.start();
+
+            bgmGain.gain.value = 0.02; // صوت منخفض جداً لعدم الإزعاج
+            bgmOscillator.connect(bgmGain);
+            bgmGain.connect(audioCtx.destination);
+            bgmOscillator.start();
+        }
+
+        function stopBGM() {
+            if(bgmOscillator) {
+                bgmOscillator.stop();
+                bgmOscillator.disconnect();
+                bgmOscillator = null;
+            }
+        }
+
+        function playClick() { playTone(600, 'sine', 0.1, 0.05); }
+        function playOpenClue() {
+            if (!state.audioEnabled) return;
+            playTone(523.25, 'sine', 0.15, 0.05); // C5
+            setTimeout(() => playTone(659.25, 'sine', 0.2, 0.05), 100); // E5
+        }
+        function playError() {
+            if (!state.audioEnabled) return;
+            playTone(250, 'triangle', 0.3, 0.05);
+            setTimeout(() => playTone(200, 'triangle', 0.4, 0.05), 150);
+        }
+        
+        // صوت النجاح مع تصفيق مبرمج
+        function playSuccess() {
+            if (!state.audioEnabled) return;
+            // نغمة نجاح
+            [440, 554.37, 659.25, 880].forEach((freq, i) => {
+                setTimeout(() => playTone(freq, 'triangle', 0.3, 0.05), i * 120);
+            });
+            // تصفيق (White noise)
+            setTimeout(() => {
+                const bufferSize = audioCtx.sampleRate * 0.8;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass'; filter.frequency.value = 1000;
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+                noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+                noise.start();
+            }, 200);
+        }
+
+        function playWin() {
+            if (!state.audioEnabled) return;
+            const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            notes.forEach((freq, i) => setTimeout(() => playTone(freq, 'square', 0.3, 0.05), i * 150));
+        }
+
+        // --- 2. النص المنطوق والتحويل للأرقام المشرقية ---
+        function speak(text) {
+            if (!state.audioEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-SA';
+            utterance.rate = 0.85;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakCurrentInstruction() { speak(state.instructionText); }
+
+        const easternNumbers = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+        function toEastern(num) { return String(num).replace(/[0-9]/g, d => easternNumbers[d]); }
+
+        // --- STREAMING_CHUNK: Managing Flow and Validation Engine... ---
+        // --- 3. إدارة واجهة اللعبة ---
+        function startGame() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            playClick();
+            if(state.audioEnabled) startBGM();
+            
+            document.getElementById('introScene').classList.add('hidden');
+            document.getElementById('roomScene').classList.remove('hidden');
+            speak("ابحث في الغرفة واضغط على الأشياء لتجد الأدلة.");
+            updateUI();
+        }
+
+        function updateUI() {
+            const found = state.cluesFound.filter(c => c).length;
+            document.getElementById('clueCountUI').innerText = toEastern(found);
+
+            const chest = document.getElementById('finalChest');
+            if(found === state.totalClues) {
+                chest.style.opacity = '1';
+                chest.style.filter = 'none';
+                chest.style.cursor = 'pointer';
+                chest.style.animation = 'float 2s infinite ease-in-out';
+                chest.innerText = '🔓';
+                speak("ممتاز! لقد جمعت كل الأدلة، اضغط على الصندوق لفتحه!");
+            }
+        }
+
+        function openClue(index) {
+            if(state.cluesFound[index]) {
+                playClick();
+                speak("لقد فتشنا هذا المكان مسبقاً.");
+                return;
+            }
+            playOpenClue();
+            state.currentMg = index;
+            const container = document.getElementById('mgContainer');
+            container.innerHTML = ''; 
+            resetFeedback();
+
+            // بناء التحدي المناسب
+            buildChallenge(index, container);
+
+            document.getElementById('mgModal').classList.remove('hidden');
+            speakCurrentInstruction();
+        }
+
+        function closeModal() {
+            playClick();
+            document.getElementById('mgModal').classList.add('hidden');
+            window.speechSynthesis.cancel();
+        }
+
+        function showFeedback(msg, isSuccess) {
+            const fb = document.getElementById('mgFeedback');
+            fb.innerText = msg;
+            fb.style.backgroundColor = isSuccess ? '#dcfce7' : '#fee2e2';
+            fb.style.color = isSuccess ? '#166534' : '#b91c1c';
+            fb.style.borderRadius = '12px';
+            speak(msg);
+        }
+        function resetFeedback() {
+            const fb = document.getElementById('mgFeedback');
+            fb.innerText = '';
+            fb.style.backgroundColor = 'transparent';
+        }
+
+        function handleWin(msg) {
+            playSuccess();
+            showFeedback(msg, true);
+            state.cluesFound[state.currentMg] = true;
+            
+            document.getElementById('clue_' + state.currentMg).classList.add('clue-found');
+            
+            setTimeout(() => {
+                closeModal();
+                updateUI();
+                showNotebook(true);
+            }, 2500);
+        }
+
+        function handleLose(el, msg) {
+            playError();
+            showFeedback(msg, false);
+            el.classList.add('error-shake');
+            setTimeout(() => el.classList.remove('error-shake'), 400);
+        }
+
+        // --- 4. محرك التحقق وبناء التحديات (Validation Engine) ---
+        // يضمن هذا المحرك أن أي تحدٍ يتم بناؤه هو قابل للحل 100% ولا ينقصه شيء.
+
+        function buildChallenge(index, container) {
+            let isValid = false;
+            // حلقة لمنع عرض اللعبة إلا إذا كانت مبنية بشكل منطقي سليم
+            while(!isValid) {
+                container.innerHTML = ''; // تنظيف المحاولة
+                try {
+                    if (index === 0) isValid = buildMG_FindCircle(container);
+                    else if (index === 1) isValid = buildMG_MatchOutline(container);
+                    else if (index === 2) isValid = buildMG_OrderSize(container);
+                    else if (index === 3) isValid = buildMG_CountTriangles(container);
+                    else if (index === 4) isValid = buildMG_OddOneOut(container);
+                } catch(e) {
+                    console.error("Validation failed, rebuilding...", e);
+                    isValid = false;
+                }
+            }
+        }
+
+        // التحدي 0: ابحث عن الدائرة (اختيار الإجابة الصحيحة)
+        function buildMG_FindCircle(container) {
+            document.getElementById('mgTitle').innerText = "صندوق اللعب";
+            state.instructionText = "ابحث عن الشكل الدائري (الدائرة) واضغط عليه.";
+            document.getElementById('mgInstruction').innerText = state.instructionText;
+
+            // بناء البيانات: دائرة واحدة، و 3 أشكال أخرى
+            let shapes = ['circle', 'square', 'triangle', 'square'];
+            shapes.sort(() => Math.random() - 0.5); // خلط
+
+            // التحقق المنطقي: هل توجد دائرة واحدة بالضبط؟
+            const circlesCount = shapes.filter(s => s === 'circle').length;
+            if (circlesCount !== 1) return false; // إعادة التوليد إذا فشل التحقق
+
+            const grid = document.createElement('div');
+            grid.className = 'grid-flex';
+
+            shapes.forEach(type => {
+                const shape = document.createElement('div');
+                shape.className = `shape shape-${type}`;
+                shape.onclick = () => {
+                    if (type === 'circle') {
+                        shape.classList.add('success-pop');
+                        handleWin("رائع! هذه هي الدائرة.");
+                    } else {
+                        handleLose(shape, "حاول مرة أخرى، هذا ليس دائرة.");
+                    }
+                };
+                grid.appendChild(shape);
+            });
+            container.appendChild(grid);
+            return true; // بناء ناجح
+        }
+
+        // التحدي 1: مطابقة الأشكال (بديل السحب والإفلات ليتوافق تماماً مع اللمس)
+        function buildMG_MatchOutline(container) {
+            document.getElementById('mgTitle').innerText = "لوحة الرسم";
+            state.instructionText = "اضغط على الشكل الملون، ثم اضغط على مكانه الصحيح في الأسفل.";
+            document.getElementById('mgInstruction').innerText = state.instructionText;
+
+            state.tempData = { selectedShape: null, matched: 0 };
+            const reqShapes = ['circle', 'square', 'triangle'];
+            
+            // التحقق: هل الأشكال المطلوبة موجودة كلها بدون تكرار؟
+            if (new Set(reqShapes).size !== 3) return false;
+
+            const topRow = document.createElement('div');
+            topRow.className = 'grid-flex';
+            topRow.style.marginBottom = '40px';
+            
+            const bottomRow = document.createElement('div');
+            bottomRow.className = 'grid-flex';
+
+            let topShapes = [...reqShapes].sort(() => Math.random() - 0.5);
+            let bottomOutlines = [...reqShapes].sort(() => Math.random() - 0.5);
+
+            topShapes.forEach(type => {
+                const shape = document.createElement('div');
+                shape.className = `shape shape-${type}`;
+                shape.id = `source_${type}`;
+                shape.onclick = () => {
+                    if (shape.classList.contains('clue-found')) return;
+                    playClick();
+                    // إزالة التحديد السابق
+                    document.querySelectorAll('.shape').forEach(el => el.style.boxShadow = '');
+                    shape.style.boxShadow = '0 0 15px var(--primary)';
+                    state.tempData.selectedShape = type;
+                };
+                topRow.appendChild(shape);
+            });
+
+            bottomOutlines.forEach(type => {
+                const slot = document.createElement('div');
+                slot.className = 'slot';
+                // رسم الظل الداخلي باستخدام CSS مدمج
+                const shadow = document.createElement('div');
+                shadow.className = `shape shape-${type}`;
+                shadow.style.backgroundColor = '#e2e8f0';
+                shadow.style.borderColor = '#cbd5e1';
+                shadow.style.boxShadow = 'none';
+                slot.appendChild(shadow);
+
+                slot.onclick = () => {
+                    if (!state.tempData.selectedShape) {
+                        showFeedback("اختر شكلاً ملوناً من الأعلى أولاً.", false);
+                        return;
+                    }
+                    if (state.tempData.selectedShape === type) {
+                        playSuccess();
+                        const source = document.getElementById(`source_${type}`);
+                        source.classList.add('clue-found');
+                        slot.innerHTML = '';
+                        slot.appendChild(source.cloneNode(true)); // نقل الشكل
+                        slot.firstChild.classList.remove('clue-found');
+                        slot.firstChild.style.boxShadow = 'none';
+                        
+                        state.tempData.selectedShape = null;
+                        state.tempData.matched++;
+                        
+                        if (state.tempData.matched === 3) {
+                            handleWin("عمل مدهش! لقد طابقت كل الأشكال.");
+                        } else {
+                            showFeedback("مطابقة صحيحة! أكمل الباقي.", true);
+                        }
+                    } else {
+                        handleLose(slot, "هذا ليس المكان الصحيح لهذا الشكل.");
+                    }
+                };
+                bottomRow.appendChild(slot);
+            });
+
+            container.appendChild(topRow);
+            container.appendChild(bottomRow);
+            return true;
+        }
+
+        // التحدي 2: الترتيب حسب الحجم
+        function buildMG_OrderSize(container) {
+            document.getElementById('mgTitle').innerText = "المكتبة";
+            state.instructionText = "اضغط على المربعات بالترتيب من الأصغر إلى الأكبر.";
+            document.getElementById('mgInstruction').innerText = state.instructionText;
+
+            state.tempData = { nextExpectedIndex: 0 };
+            
+            // أحجام المربعات (صغير، وسط، كبير)
+            const sizes = [
+                { id: 0, size: 40 },
+                { id: 1, size: 70 },
+                { id: 2, size: 100 }
+            ];
+            
+            // التحقق: هل يوجد 3 عناصر متدرجة الحجم؟
+            if (sizes.length !== 3) return false;
+
+            let shuffled = [...sizes].sort(() => Math.random() - 0.5);
+
+            const grid = document.createElement('div');
+            grid.className = 'grid-flex';
+            grid.style.alignItems = 'flex-end'; // محاذاة سفلية لتوضيح فرق الحجم
+
+            shuffled.forEach(item => {
+                const shape = document.createElement('div');
+                shape.className = 'shape shape-square';
+                shape.style.width = item.size + 'px';
+                shape.style.height = item.size + 'px';
+                
+                shape.onclick = () => {
+                    if (shape.classList.contains('clue-found')) return;
+
+                    if (item.id === state.tempData.nextExpectedIndex) {
+                        playClick();
+                        shape.classList.add('clue-found');
+                        shape.style.backgroundColor = 'var(--success)';
+                        state.tempData.nextExpectedIndex++;
+
+                        if (state.tempData.nextExpectedIndex === 3) {
+                            handleWin("رائع جداً! لقد رتبت المربعات من الأصغر للأكبر.");
+                        } else {
+                            showFeedback("ممتاز، اختر المربع الأكبر منه الآن.", true);
+                        }
+                    } else {
+                        handleLose(shape, "انتبه، ابدأ من المربع الأصغر.");
+                    }
+                };
+                grid.appendChild(shape);
+            });
+            container.appendChild(grid);
+            return true;
+        }
+
+        // التحدي 3: عد الأشكال (التأكد من الأرقام الشرقية)
+        function buildMG_CountTriangles(container) {
+            document.getElementById('mgTitle').innerText = "النافذة";
+            state.instructionText = "كم مثلثاً أخضراً موجوداً أمامك؟ اختر الرقم.";
+            document.getElementById('mgInstruction').innerText = state.instructionText;
+
+            // توليد عدد عشوائي للمثلثات (بين 2 و 5)
+            const targetCount = Math.floor(Math.random() * 4) + 2;
+            let shapes = [];
+            for(let i=0; i<targetCount; i++) shapes.push('triangle');
+            for(let i=0; i<(6 - targetCount); i++) shapes.push(Math.random() > 0.5 ? 'circle' : 'square');
+            shapes.sort(() => Math.random() - 0.5);
+
+            // التحقق
+            if (shapes.filter(s => s === 'triangle').length !== targetCount) return false;
+
+            const shapesGrid = document.createElement('div');
+            shapesGrid.className = 'grid-flex';
+            shapesGrid.style.marginBottom = '30px';
+            
+            shapes.forEach(type => {
+                const shape = document.createElement('div');
+                shape.className = `shape shape-${type}`;
+                shape.style.cursor = 'default';
+                shape.style.transform = 'scale(0.8)';
+                shapesGrid.appendChild(shape);
+            });
+            container.appendChild(shapesGrid);
+
+            // خيارات الإجابة
+            let options = [targetCount, targetCount + 1, targetCount - 1];
+            options = [...new Set(options)].filter(n => n > 0); // إزالة التكرار والصفر
+            while(options.length < 3) {
+                let rand = Math.floor(Math.random() * 6) + 1;
+                if(!options.includes(rand)) options.push(rand);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            // التحقق من وجود الإجابة الصحيحة
+            if (!options.includes(targetCount)) return false;
+
+            const optionsGrid = document.createElement('div');
+            optionsGrid.className = 'grid-flex';
+
+            options.forEach(num => {
+                const btn = document.createElement('button');
+                btn.className = 'btn';
+                btn.style.width = '70px';
+                btn.style.height = '70px';
+                btn.style.fontSize = '2.5rem';
+                btn.innerText = toEastern(num); // استخدام الأرقام المشرقية إجبارياً
+                
+                btn.onclick = () => {
+                    if (num === targetCount) {
+                        btn.classList.add('success-pop');
+                        handleWin(`أحسنت! عدد المثلثات هو ${toEastern(targetCount)}.`);
+                    } else {
+                        handleLose(btn, `عدّ المثلثات الخضراء جيداً مرة أخرى.`);
+                    }
+                };
+                optionsGrid.appendChild(btn);
+            });
+            container.appendChild(optionsGrid);
+            return true;
+        }
+
+        // التحدي 4: اكتشاف العنصر المختلف
+        function buildMG_OddOneOut(container) {
+            document.getElementById('mgTitle').innerText = "الحقيبة";
+            state.instructionText = "اضغط على الشكل المختلف عن البقية.";
+            document.getElementById('mgInstruction').innerText = state.instructionText;
+
+            let shapes = ['circle', 'circle', 'circle', 'square'];
+            shapes.sort(() => Math.random() - 0.5);
+
+            // التحقق: هل يوجد عنصر واحد مختلف فقط؟
+            const counts = {};
+            shapes.forEach(s => counts[s] = (counts[s] || 0) + 1);
+            const isLogical = Object.values(counts).includes(1) && Object.keys(counts).length === 2;
+            if (!isLogical) return false;
+
+            const grid = document.createElement('div');
+            grid.className = 'grid-flex';
+
+            shapes.forEach(type => {
+                const shape = document.createElement('div');
+                shape.className = `shape shape-${type}`;
+                
+                shape.onclick = () => {
+                    if (counts[type] === 1) { // العنصر الذي تكرر مرة واحدة هو المختلف
+                        shape.classList.add('success-pop');
+                        handleWin("قوة ملاحظة رائعة! لقد وجدت الشكل المختلف.");
+                    } else {
+                        handleLose(shape, "هذا الشكل يشبه الآخرين. ابحث عن المختلف.");
+                    }
+                };
+                grid.appendChild(shape);
+            });
+            container.appendChild(grid);
+            return true;
+        }
+
+        // --- STREAMING_CHUNK: Notebook and Outro Logic... ---
+        function showNotebook(autoClose = false) {
+            if(!autoClose) playClick();
+            const nb = document.getElementById('notebookModal');
+            const grid = document.getElementById('notebookGrid');
+            const foundCount = state.cluesFound.filter(c => c).length;
+            
+            grid.innerHTML = '';
+            for(let i=0; i<state.totalClues; i++) {
+                const item = document.createElement('div');
+                item.className = 'slot';
+                item.style.fontSize = '3rem';
+
+                if(state.cluesFound[i]) {
+                    item.innerText = '🧩';
+                    item.style.borderColor = 'var(--success)';
+                    item.style.background = '#dcfce7';
+                } else {
+                    item.innerText = '❓';
+                    item.style.opacity = '0.4';
+                }
+                grid.appendChild(item);
+            }
+
+            const msg = document.getElementById('notebookMsg');
+            if(foundCount === state.totalClues) {
+                msg.innerText = "اكتملت جميع الأدلة! عد للغرفة لفتح الصندوق السري الآن.";
+            } else {
+                msg.innerText = `لقد وجدت ${toEastern(foundCount)} من ${toEastern(state.totalClues)} أدلة. استمر!`;
+            }
+
+            nb.classList.remove('hidden');
+
+            if (autoClose && foundCount < state.totalClues) {
+                setTimeout(() => { closeNotebook(); }, 3000);
+            }
+        }
+
+        function closeNotebook() {
+            playClick();
+            document.getElementById('notebookModal').classList.add('hidden');
+        }
+
+        function checkFinalWin() {
+            const foundCount = state.cluesFound.filter(c => c).length;
+            if(foundCount === state.totalClues) {
+                stopBGM();
+                playWin();
+                document.getElementById('roomScene').classList.add('hidden');
+                document.getElementById('outroScene').classList.remove('hidden');
+                speak("أنت محقق بطل! لقد حللت قضية الأشكال الهندسية.");
+            } else {
+                playError();
+                speak("الصندوق مغلق. اجمع كل الأدلة الخمسة أولاً.");
+            }
+        }
+
+    </script>
+</body>
+</html>
